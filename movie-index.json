@@ -1,0 +1,132 @@
+[
+  {
+    "subjectId": "2079383200605818664",
+    "subjectType": 1,
+    "title": "Spider-Man 3",
+    "releaseDate": "2007-05-04",
+    "duration": 8340,
+    "genre": "Action,Adventure,Sci-Fi",
+    "imdbRatingValue": "6.3",
+    "description": "A strange black entity from another world bonds with Peter Parker and causes inner turmoil as he contends with new villains, temptations, and revenge.",
+    "cover": {
+      "url": "https://pbcdnw.aoneroom.com/image/2026/01/27/f152c0b2ef29c1c1a573fc9943ab1015.jpg",
+      "width": 750,
+      "height": 1115
+    },
+    "stills": {
+      "url": "https://pbcdnw.aoneroom.com/image/2023/04/29/f9becb265216732d34f96998b8666dc3.webp",
+      "width": 854,
+      "height": 480
+    },
+    "trailer": {
+      "cover": {
+        "url": "https://pbcdnw.aoneroom.com/media/vone/2025/06/14/b46764eaccf79c4e93c55900edab5a99.jpg",
+        "width": 854,
+        "height": 480
+      }
+    }
+  },
+  {
+    "subjectId": "1007576544987988816",
+    "subjectType": 1,
+    "title": "Spider-Man: Beyond Negative",
+    "releaseDate": "2023-03-10",
+    "duration": 4020,
+    "genre": "Action,Drama,Fantasy",
+    "imdbRatingValue": "6.8",
+    "description": "The summer is here and a cocky Peter Parker (Joel Harris) has to save the ones he loves around him from a cure hungry man trying to help himself (AJ Aquino) and his daughter.",
+    "cover": {
+      "url": "https://pbcdnw.aoneroom.com/image/2023/08/11/ff7e28f870d30b6c4cc9389a1cc4afd6.jpg",
+      "width": 516,
+      "height": 872
+    },
+    "trailer": {
+      "cover": {
+        "url": "https://pbcdnw.aoneroom.com/image/2023/08/14/cb999aa0180e81141f98481f49e290a2.webp",
+        "width": 854,
+        "height": 480
+      }
+    }
+  },
+  {
+    "subjectId": "1321879841695749848",
+    "subjectType": 1,
+    "title": "Spider-Man: Brand New Day[Hindi] [Full movie]",
+    "releaseDate": "2026-07-31",
+    "duration": 0,
+    "genre": "Action,Adventure,Fantasy",
+    "imdbRatingValue": "7.1",
+    "description": "Spider-Man: Brand New Day[Hindi] Full movie",
+    "cover": {
+      "url": "https://pbcdnw.aoneroom.com/image/2026/09/14/96467cd43caa97f2aa54b0af4fe2ea8f.jpeg",
+      "width": 600,
+      "height": 889
+    },
+    "trailer": {
+      "cover": {
+        "url": "https://pbcdnw.aoneroom.com/media/vone/2026/09/14/2be17617ccb1b7c114bb946d64f34b8f.jpg",
+        "width": 854,
+        "height": 480
+      }
+    }
+  },
+  {
+    "subjectId": "7450537112627463248",
+    "subjectType": 2,
+    "title": "Spider-Man: The Web Series",
+    "releaseDate": "2019-07-31",
+    "duration": 0,
+    "genre": "Short,Action",
+    "imdbRatingValue": "0",
+    "description": "Peter Parker battles the villains of New York city as the spectacular Spider-Man.",
+    "cover": {
+      "url": "https://pbcdnw.aoneroom.com/image/2023/08/10/83853fd08841e1de9e65321c4b8eae1b.jpg",
+      "width": 1197,
+      "height": 662
+    },
+    "trailer": {}
+  },
+  {
+    "subjectId": "3595546266429702992",
+    "subjectType": 2,
+    "title": "Stunning Spider-Man: Reborn",
+    "releaseDate": "2013-07-31",
+    "duration": 0,
+    "genre": "Short,Action,Comedy",
+    "imdbRatingValue": "6.8",
+    "description": "The Stunning Spider-Man must struggle with life, power, and responsibility. Battling his greatest foes, and working with unlikely allies to safe the city.",
+    "cover": {
+      "url": "https://pbcdnw.aoneroom.com/image/2023/08/12/a800fe4874a36dae574554cfafd899f4.jpg",
+      "width": 1138,
+      "height": 640
+    },
+    "trailer": {}
+  },
+  {
+    "subjectId": "5777970209969553656",
+    "subjectType": 1,
+    "title": "The Amazing Spider-Man",
+    "releaseDate": "2012-07-03",
+    "duration": 8160,
+    "genre": "Action,Sci-Fi",
+    "imdbRatingValue": "6.9",
+    "description": "After Peter Parker is bitten by a genetically altered spider, he gains newfound, spider-like powers and ventures out to save the city from the machinations of a mysterious reptilian foe.",
+    "cover": {
+      "url": "https://pbcdnw.aoneroom.com/image/2026/01/27/358a1e7bf1fe43eec8e1ce7386cea9c2.jpg",
+      "width": 1381,
+      "height": 2048
+    },
+    "stills": {
+      "url": "https://pbcdnw.aoneroom.com/image/2023/03/23/31bfcb7e8fd437247166d3119f11876a.jpg",
+      "width": 640,
+      "height": 480
+    },
+    "trailer": {
+      "cover": {
+        "url": "https://pbcdnw.aoneroom.com/image/2022/11/22/7f3a386865e69c51f0ac803dadec7bd3.webp",
+        "width": 480,
+        "height": 270
+      }
+    }
+  }
+]

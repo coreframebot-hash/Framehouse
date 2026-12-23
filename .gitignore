@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+data/comments.json
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+.framehouse-server.log
+.framehouse-server-error.log

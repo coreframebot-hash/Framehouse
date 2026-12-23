@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101014" />
+  <meta name="description" content="Framehouse — discover your next great movie or series." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/app-icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/app-icon.svg" />
+  <title>Framehouse — Movies & Series</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="experience.css" />
+  <link rel="stylesheet" href="polish.css" />
+  <link rel="stylesheet" href="discovery.css" />
+  <link rel="stylesheet" href="movie-library.css" />
+  <link rel="stylesheet" href="glass-controls.css" />
+</head>
+<body>
+  <div class="ambient" id="ambient" aria-hidden="true"></div>
+  <div class="swirl-bg" aria-hidden="true"></div>
+  <div class="snowfall" id="snowfall" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Framehouse home"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 5h24l5 7-17 23L3 12z" fill="currentColor"/><path d="m16 12 11 5-11 7z" fill="#101014"/></svg></span><span>FRAME<span class="brand-accent">HOUSE</span></span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="nav-link active" data-view="home"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v10h-7v-7h-4v7H3z"/></svg> Home</button>
+      <button class="nav-link" data-view="movies">Movies</button>
+      <button class="nav-link" data-view="series">TV Series</button>
+      <button class="nav-link" data-view="saved">My List</button>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button" id="search-toggle" aria-label="Search titles" title="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+      <button class="icon-button" id="settings-toggle" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M9.5 3h5l.7 2.5 2 .9 2.3-1.2 2.5 4.3-1.8 1.8v2.4l1.8 1.8-2.5 4.3-2.3-1.2-2 .9-.7 2.5h-5l-.7-2.5-2-.9-2.3 1.2L2 15.5l1.8-1.8v-2.4L2 9.5l2.5-4.3 2.3 1.2 2-.9z"/><circle cx="12" cy="12.5" r="3.2"/></svg></button>
+      <button class="profile-button" id="list-toggle" aria-label="Open My List" title="My List"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span id="saved-count" hidden>0</span></button>
+      <button class="menu-button" id="menu-toggle" aria-label="Open navigation" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </header>
+  <div class="search-panel" id="search-panel" hidden><label for="search-input">Search movies and series</label><div class="search-field"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search-input" placeholder="Search by title…" autocomplete="off"/><button id="search-close" aria-label="Close search">×</button></div></div>
+  <main id="main-content">
+    <section class="hero" id="hero" aria-label="Featured titles">
+      <div class="hero-image" id="hero-image"></div><div class="hero-shade"></div>
+      <div class="hero-content" id="hero-content"></div>
+      <div class="hero-bottom"><div class="slide-dots" id="slide-dots" aria-label="Featured slides"></div><div class="slide-controls"><button id="prev-slide" aria-label="Previous feature">‹</button><button id="next-slide" aria-label="Next feature">›</button></div></div>
+    </section>
+    <div class="catalog" id="catalog"></div>
+  </main>
+  <footer><span>FRAMEHOUSE</span><p>Discover your next story.</p><small id="data-status">Preview catalog</small></footer>
+  <dialog id="detail-dialog"><div id="detail-content"></div></dialog>
+  <script src="runtime-config.js"></script>
+  <script src="app.js" defer></script>
+  <script src="experience.js" defer></script>
+  <script src="polish.js" defer></script>
+  <script src="discovery.js" defer></script>
+  <script src="movie-library.js" defer></script>
+  <script src="swirl.js" defer></script>
+  <script src="glass-controls.js" defer></script>
+  <script src="pwa.js" defer></script>
+</body>
+</html>

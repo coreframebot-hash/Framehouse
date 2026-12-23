@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="base" x2="1" y2="1"><stop stop-color="#17151b"/><stop offset=".48" stop-color="#29232e"/><stop offset="1" stop-color="#141219"/></linearGradient>
+ <linearGradient id="silk" x2=".8" y2="1"><stop stop-color="#403025"/><stop offset=".3" stop-color="#a77b47"/><stop offset=".48" stop-color="#e5c28b"/><stop offset=".65" stop-color="#755133"/><stop offset="1" stop-color="#2b201e"/></linearGradient>
+ <linearGradient id="teal" x2=".8" y2="1"><stop stop-color="#292136"/><stop offset=".38" stop-color="#51415f"/><stop offset=".58" stop-color="#897290"/><stop offset=".76" stop-color="#382d47"/><stop offset="1" stop-color="#211b2c"/></linearGradient>
+ <filter id="warp" x="-30%" y="-30%" width="160%" height="160%">
+  <feTurbulence type="fractalNoise" baseFrequency=".006 .011" numOctaves="2" seed="12" result="noise"/>
+  <feDisplacementMap in="SourceGraphic" in2="noise" scale="105" xChannelSelector="R" yChannelSelector="G"/>
+  <feGaussianBlur stdDeviation="7"/>
+ </filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path d="M0 0h1600v1000H0z" fill="url(#base)"/>
+<g filter="url(#warp)" fill="none" stroke-linecap="round">
+ <path d="M-200 260C20 230 95-130 345-60S530 290 760 190 1000-120 1220-50 1430 220 1800 80" stroke="url(#silk)" stroke-width="155"/>
+ <path d="M-150 600C130 680 120 330 360 340S540 580 770 510 950 235 1180 310 1420 610 1790 415" stroke="url(#teal)" stroke-width="116"/>
+ <path d="M-140 760C100 890 190 540 410 610S610 845 860 745 1060 480 1290 560 1490 840 1760 745" stroke="url(#silk)" stroke-width="145"/>
+ <path d="M-100 1040C170 1010 300 780 510 900S760 1080 970 940 1200 730 1440 875 1650 1040 1810 960" stroke="url(#teal)" stroke-width="140"/>
+ <path d="M-120 420C110 430 180 130 370 180S580 420 800 315 1050 70 1250 140 1440 360 1740 245" stroke="#715578" stroke-width="35"/>
+ <path d="M-120 670C110 760 230 410 420 465S610 690 820 600 1050 365 1250 430 1460 690 1730 530" stroke="#aa8258" stroke-width="22"/>
+</g>
+<path d="M0 0h1600v1000H0z" filter="url(#grain)" opacity=".12" style="mix-blend-mode:soft-light"/>
+</svg>

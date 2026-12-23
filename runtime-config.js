@@ -1,0 +1,1 @@
+window.FRAMEHOUSE_SERVER_URL = "";

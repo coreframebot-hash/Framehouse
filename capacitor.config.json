@@ -1,0 +1,9 @@
+{
+  "appId": "com.framehouse.movies",
+  "appName": "Framehouse",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  }
+}
