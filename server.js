@@ -30,6 +30,7 @@ const files = {
   "/desert.svg": ["desert.svg", "image/svg+xml"]
 };
 const port = Number(process.env.PORT || 3000);
+const host = process.env.HOST || (process.env.RENDER === "true" ? "0.0.0.0" : "127.0.0.1");
 const commentsFile = process.env.COMMENTS_FILE || path.join(__dirname, "data", "comments.json");
 const coreApiBase = "https://coreframemovies.up.railway.app";
 const mediaHosts = [".hakunaymatata.com", ".aoneroom.com"];
@@ -343,4 +344,4 @@ const server = http.createServer((request, response) => {
     response.end(contents);
   });
 });
-server.listen(port, process.env.HOST || "127.0.0.1", () => console.log("Framehouse is running at http://" + (process.env.HOST || "127.0.0.1") + ":" + server.address().port));
+server.listen(port, host, () => console.log("Framehouse is running at http://" + host + ":" + server.address().port));
