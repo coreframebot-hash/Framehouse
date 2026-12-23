@@ -41,10 +41,11 @@ const API_ROUTES = {
     return "/api/stream/"+encodeURIComponent(id)+"/captions"+(query?"?"+query:"");
   },
   media: (url,referer="",userAgent="") => {
-    const params=new URLSearchParams({url});
-    if(referer) params.set("referer",referer);
-    if(userAgent) params.set("ua",userAgent);
-    return appServerURL("/api/media?"+params.toString());
+    const endpoint=new URL("/api/stream",API_BASE);
+    endpoint.searchParams.set("url",url);
+    if(referer) endpoint.searchParams.set("referer",referer);
+    if(userAgent) endpoint.searchParams.set("ua",userAgent);
+    return endpoint.href;
   }
 };
 const $ = id => document.getElementById(id);

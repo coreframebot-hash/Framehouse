@@ -47,4 +47,4 @@ Watch history, saved titles and player preferences remain in each visitor's brow
 
 ## API and media relay
 
-`npm start` serves Framehouse and same-origin relays for the Coreframe Movies API and its media CDNs. The API relay only allows documented read-only catalog and playback routes. The media relay accepts HTTPS media from the API's configured CDN domains, forwards `Range` and `If-Range`, and returns partial-content headers to support seeking. Restart the site after changing server files.
+`npm start` serves Framehouse and a same-origin relay for Coreframe Movies API catalog and playback-discovery routes. Video sources use the Coreframe API's `/api/stream?url=...` media relay, which forwards byte ranges for seeking and restricts targets to supported HTTPS media CDNs. Restart the site after changing server files.
