@@ -15,7 +15,7 @@ fs.rmSync(output, { recursive: true, force: true });
 fs.mkdirSync(output, { recursive: true });
 for (const file of files) fs.copyFileSync(path.join(root, file), path.join(output, file));
 
-const serverUrl = String(process.env.FRAMEHOUSE_SERVER_URL || "https://framehouse-movies.onrender.com").replace(/\/+$/, "");
+const serverUrl = String(process.env.FRAMEHOUSE_SERVER_URL || "https://framehouse-eiqi.onrender.com").replace(/\/+$/, "");
 fs.writeFileSync(
   path.join(output, "runtime-config.js"),
   "window.FRAMEHOUSE_SERVER_URL = " + JSON.stringify(serverUrl) + ";\n"

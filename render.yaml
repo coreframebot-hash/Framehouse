@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: framehouse-movies
+    name: framehouse-eiqi
     runtime: node
     plan: free
     buildCommand: npm ci

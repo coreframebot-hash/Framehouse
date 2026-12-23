@@ -14,13 +14,13 @@ The site includes an installable web manifest and a service worker that caches t
 
 ## Render deployment
 
-`render.yaml` defines the Framehouse Node web service and health check. Put this project in a GitHub repository, then in Render choose **New + → Blueprint** and connect that repository. Render will create the `framehouse-movies` service; its expected URL is `https://framehouse-movies.onrender.com`. If Render assigns a different URL, set `FRAMEHOUSE_SERVER_URL` to that URL when building the Android app. The free Render plan may sleep when idle, so its first request can take longer.
+`render.yaml` defines the Framehouse Node web service and health check. The deployed service is [https://framehouse-eiqi.onrender.com](https://framehouse-eiqi.onrender.com). For a new deployment, put this project in a GitHub repository, then in Render choose **New + → Blueprint** and connect that repository. The free Render plan may sleep when idle, so its first request can take longer.
 
 ## Android app (Capacitor)
 
 Install dependencies with `npm install`, then run `npm run android:sync`. This builds the web assets into `dist/` and syncs the Android project. Open the `android/` folder in Android Studio, allow Gradle sync, then choose **Build → Build Bundle(s) / APK(s)**. Install Android Studio with its Android SDK and bundled JDK first.
 
-The packaged app loads its UI locally and sends catalog, playback relay, comments and watch-party requests to the Framehouse server. The build defaults to `https://framehouse-movies.onrender.com`; override it in PowerShell before syncing if your Render URL differs:
+The packaged app loads its UI locally and sends catalog, playback relay, comments and watch-party requests to the Framehouse server. The build defaults to `https://framehouse-eiqi.onrender.com`; override it in PowerShell before syncing if your Render URL differs:
 
 ```powershell
 $env:FRAMEHOUSE_SERVER_URL = "https://your-framehouse-service.onrender.com"
