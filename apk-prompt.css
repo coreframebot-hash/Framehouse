@@ -1,0 +1,10 @@
+.apk-prompt{width:min(440px,calc(100% - 32px));padding:32px;border:1px solid #4b4140;border-radius:22px;background:linear-gradient(145deg,#242127,#17161b 65%);color:#f5f3f0;box-shadow:0 28px 100px #000c;text-align:center}
+.apk-prompt::backdrop{background:#07070bd9;backdrop-filter:blur(7px)}
+.apk-prompt-close{position:absolute;right:14px;top:12px;width:40px;height:40px;border-radius:50%;font-size:26px;color:#c9c3c0}
+.apk-prompt-kicker{display:block;margin:0 0 12px;color:#efbf67;font-size:10px;font-weight:800;letter-spacing:2px}
+.apk-prompt h2{margin:0;font-size:clamp(25px,7vw,34px);line-height:1.1;letter-spacing:-1.5px}
+.apk-prompt p{margin:13px 0 20px;color:#c1bdc3;line-height:1.55;font-size:14px}
+.apk-download-button{min-height:50px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#efbf67;color:#19140c;font-weight:800}
+.apk-prompt small{display:block;margin:12px 0;color:#a7a3ab;font-size:11px;line-height:1.5}
+.apk-remind-button{min-height:44px;padding:0 18px;color:#ece7e2;font-weight:700}
+.apk-remind-button:hover,.apk-prompt-close:hover{background:#ffffff12}

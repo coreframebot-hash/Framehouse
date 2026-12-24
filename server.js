@@ -1,7 +1,8 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
-const { randomBytes, randomUUID } = require("node:crypto");
+const { randomBytes, randomUUID, scrypt: scryptCallback, timingSafeEqual, createHash } = require("node:crypto");
+const { promisify } = require("node:util");
 const { Readable, pipeline } = require("node:stream");
 
 const files = {
@@ -21,6 +22,13 @@ const files = {
   "/swirl.js": ["swirl.js", "text/javascript; charset=utf-8"],
   "/velvet.svg": ["velvet.svg", "image/svg+xml"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
+  "/apk-prompt.js": ["apk-prompt.js", "text/javascript; charset=utf-8"],
+  "/apk-prompt.css": ["apk-prompt.css", "text/css; charset=utf-8"],
+  "/native-loader.js": ["native-loader.js", "text/javascript; charset=utf-8"],
+  "/native-intro.js": ["native-intro.js", "text/javascript; charset=utf-8"],
+  "/native-cinema.js": ["dist/native-cinema.js", "text/javascript; charset=utf-8"],
+  "/native-app.css": ["native-app.css", "text/css; charset=utf-8"],
+  "/assets/framehouse-mobile.svg": ["assets/framehouse-mobile.svg", "image/svg+xml"],
   "/pwa.js": ["pwa.js", "text/javascript; charset=utf-8"],
   "/runtime-config.js": ["runtime-config.js", "text/javascript; charset=utf-8"],
   "/sw.js": ["sw.js", "text/javascript; charset=utf-8"],
@@ -32,6 +40,8 @@ const files = {
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || (process.env.RENDER === "true" ? "0.0.0.0" : "127.0.0.1");
 const commentsFile = process.env.COMMENTS_FILE || path.join(__dirname, "data", "comments.json");
+const accountsFile = process.env.ACCOUNTS_FILE || path.join(__dirname, "data", "accounts.json");
+const apkFile = process.env.FRAMEHOUSE_APK_FILE || path.join(__dirname, "dist", "downloads", "framehouse.apk");
 const coreApiBase = "https://coreframemovies.up.railway.app";
 const mediaHosts = [".hakunaymatata.com", ".aoneroom.com"];
 const refererHosts = new Set(["123moviesfree.club", "api3.aoneroom.com"]);
@@ -43,8 +53,8 @@ function setNativeCors(request, response) {
   if (!capacitorOrigins.has(origin)) return false;
   response.setHeader("Access-Control-Allow-Origin", origin);
   response.setHeader("Vary", "Origin");
-  response.setHeader("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS");
-  response.setHeader("Access-Control-Allow-Headers", "Accept, Content-Type, Cache-Control, Pragma, Range, If-Range");
+  response.setHeader("Access-Control-Allow-Methods", "GET, HEAD, POST, PUT, OPTIONS");
+  response.setHeader("Access-Control-Allow-Headers", "Accept, Authorization, Content-Type, Cache-Control, Pragma, Range, If-Range");
   response.setHeader("Access-Control-Expose-Headers", "Accept-Ranges, Content-Length, Content-Range, Content-Type, Retry-After");
   return true;
 }
@@ -175,13 +185,186 @@ function json(response, status, value) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
   response.end(JSON.stringify(value));
 }
-async function readBody(request) {
+async function readBody(request, maxBytes = 8192) {
   let body = "";
   for await (const chunk of request) {
     body += chunk;
-    if (body.length > 8192) throw new Error("Message is too long.");
+    if (Buffer.byteLength(body) > maxBytes) throw new Error("Request is too large.");
   }
   return JSON.parse(body);
+}
+const scrypt = promisify(scryptCallback);
+let accountWrites = Promise.resolve();
+function readAccounts() {
+  return fs.promises.readFile(accountsFile, "utf8").then(contents => JSON.parse(contents))
+    .catch(error => {
+      if (error.code === "ENOENT") return [];
+      throw error;
+    });
+}
+function updateAccounts(update) {
+  const operation = accountWrites.then(async () => {
+    const accounts = await readAccounts();
+    const result = await update(accounts);
+    await fs.promises.mkdir(path.dirname(accountsFile), { recursive: true });
+    const temporary = accountsFile + "." + randomUUID() + ".tmp";
+    await fs.promises.writeFile(temporary, JSON.stringify(accounts, null, 2), { mode: 0o600 });
+    await fs.promises.rename(temporary, accountsFile);
+    return result;
+  });
+  accountWrites = operation.catch(() => {});
+  return operation;
+}
+function publicAccount(account) {
+  return { id: account.id, email: account.email, displayName: account.displayName, createdAt: account.createdAt };
+}
+function bearerToken(request) {
+  const match = String(request.headers.authorization || "").match(/^Bearer ([A-Za-z0-9_-]{40,100})$/);
+  return match ? match[1] : "";
+}
+async function authenticatedAccount(request) {
+  const token = bearerToken(request);
+  if (!token) return null;
+  await accountWrites;
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const now = Date.now();
+  const accounts = await readAccounts();
+  const account = accounts.find(user => user.sessions?.some(session =>
+    session.tokenHash === tokenHash && session.expiresAt > now));
+  return account ? { account, tokenHash } : null;
+}
+function cleanAccountData(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid profile data.");
+  if ((Array.isArray(input.saved) && input.saved.length > 200) ||
+      (Array.isArray(input.history) && input.history.length > 40)) throw new Error("Profile data exceeds its limits.");
+  const cleanItem = value => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const text = (key, limit) => typeof value[key] === "string" ? value[key].trim().slice(0, limit) : "";
+    const id = text("id", 128), title = text("title", 200);
+    if (!id || !title) return null;
+    return {
+      id, title, year: text("year", 8), rating: text("rating", 16), genre: text("genre", 240),
+      description: text("description", 1200), poster: text("poster", 2048), backdrop: text("backdrop", 2048),
+      type: value.type === "series" ? "series" : "movie", slug: text("slug", 256)
+    };
+  };
+  const saved = Array.isArray(input.saved) ? input.saved.map(cleanItem).filter(Boolean) : [];
+  const history = Array.isArray(input.history) ? input.history.flatMap(entry => {
+    const item = cleanItem(entry?.item);
+    const time = Number(entry?.time), duration = Number(entry?.duration);
+    if (!item || !Number.isFinite(time) || !Number.isFinite(duration) || time < 0 || duration <= 0 || time >= duration) return [];
+    const boundedDuration = Math.min(duration, 86400);
+    return [{ item, season: Math.max(0, Math.min(1000, Number(entry.season) || 0)),
+      episode: Math.max(0, Math.min(10000, Number(entry.episode) || 0)),
+      time: Math.min(time, Math.max(0, boundedDuration - 0.001)),
+      duration: boundedDuration, updated: Math.max(0, Math.min(Date.now(), Number(entry.updated) || Date.now())) }];
+  }) : [];
+  return { saved, history };
+}
+const loginFailures = new Map();
+function canAttemptLogin(key) {
+  const attempts = loginFailures.get(key) || { count: 0, until: 0 };
+  return attempts.until <= Date.now();
+}
+function recordLoginFailure(key) {
+  const attempts = loginFailures.get(key) || { count: 0, until: 0 };
+  attempts.count++;
+  if (attempts.count >= 8) { attempts.count = 0; attempts.until = Date.now() + 15 * 60 * 1000; }
+  loginFailures.set(key, attempts);
+  if (loginFailures.size > 10000) loginFailures.delete(loginFailures.keys().next().value);
+}
+function resetLoginFailures(key) { loginFailures.delete(key); }
+async function authRoute(request, response) {
+  if (request.method === "POST" && (request.url === "/api/auth/register" || request.url === "/api/auth/login")) {
+    let input;
+    try { input = await readBody(request); } catch { return json(response, 400, { error: "Invalid account request." }); }
+    if (!input || typeof input !== "object" || Array.isArray(input))
+      return json(response, 400, { error: "Invalid account request." });
+    const email = String(input.email || "").trim().toLowerCase();
+    const password = String(input.password || "");
+    const displayName = String(input.displayName || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
+      return json(response, 400, { error: "Enter a valid email address." });
+    if (Array.from(password).length < 12 || Buffer.byteLength(password) > 128)
+      return json(response, 400, { error: "Use a password with at least 12 characters and no more than 128 bytes." });
+    const key = String(request.socket.remoteAddress || "") + ":" + email;
+    if (!canAttemptLogin(key)) return json(response, 429, { error: "Too many sign-in attempts. Try again in 15 minutes." });
+    const isRegistration = request.url === "/api/auth/register";
+    if (isRegistration && (!displayName || displayName.length > 40))
+      return json(response, 400, { error: "Enter a display name of up to 40 characters." });
+    if (!isRegistration) {
+      await accountWrites;
+      const accounts = await readAccounts();
+      const account = accounts.find(user => user.email === email);
+      const salt = account ? Buffer.from(account.salt, "hex") : Buffer.alloc(16);
+      const hash = await scrypt(password, salt, 64);
+      const expected = account ? Buffer.from(account.passwordHash, "hex") : Buffer.alloc(64);
+      const valid = account && timingSafeEqual(hash, expected);
+      if (!valid) {
+        recordLoginFailure(key);
+        return json(response, 401, { error: "Email or password is incorrect." });
+      }
+    }
+    const salt = isRegistration ? randomBytes(16) : null;
+    const passwordHash = isRegistration ? await scrypt(password, salt, 64) : null;
+    const token = randomBytes(32).toString("base64url");
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    try {
+      const account = await updateAccounts(accounts => {
+        let user = accounts.find(entry => entry.email === email);
+        if (isRegistration) {
+          if (user) return null;
+          user = { id: randomUUID(), email, displayName, salt: salt.toString("hex"),
+            passwordHash: passwordHash.toString("hex"), createdAt: new Date().toISOString(), sessions: [], data: { saved: [], history: [] } };
+          accounts.push(user);
+        } else if (!user) return null;
+        user.sessions = (user.sessions || []).filter(session => session.expiresAt > Date.now());
+        user.sessions.push({ tokenHash, expiresAt: Date.now() + 30 * 24 * 60 * 60 * 1000 });
+        return { ...publicAccount(user), data: user.data };
+      });
+      if (!account) {
+        recordLoginFailure(key);
+        return json(response, isRegistration ? 409 : 401, {
+          error: isRegistration ? "An account with this email already exists." : "Email or password is incorrect."
+        });
+      }
+      resetLoginFailures(key);
+      return json(response, isRegistration ? 201 : 200, { token, user: publicAccount(account), data: account.data });
+    } catch (error) {
+      console.error("[Framehouse accounts]", error.message);
+      return json(response, 500, { error: "Your account could not be saved. Please try again." });
+    }
+  }
+  const auth = await authenticatedAccount(request);
+  if (!auth) return json(response, 401, { error: "Sign in to access this profile." });
+  if (request.method === "GET" && request.url === "/api/auth/me")
+    return json(response, 200, { user: publicAccount(auth.account), data: auth.account.data });
+  if (request.method === "PUT" && request.url === "/api/auth/data") {
+    let data;
+    try { data = cleanAccountData(await readBody(request, 262144)); }
+    catch (error) { return json(response, 400, { error: error.message === "Invalid profile data." ? error.message : "Invalid profile data." }); }
+    try {
+      const result = await updateAccounts(accounts => {
+        const account = accounts.find(entry => entry.id === auth.account.id);
+        if (!account || !account.sessions?.some(session => session.tokenHash === auth.tokenHash && session.expiresAt > Date.now())) return null;
+        account.data = data;
+        return { user: publicAccount(account), data: account.data };
+      });
+      return result ? json(response, 200, result) : json(response, 401, { error: "Your session has expired. Sign in again." });
+    } catch (error) {
+      console.error("[Framehouse accounts]", error.message);
+      return json(response, 500, { error: "Your profile could not be synchronized." });
+    }
+  }
+  if (request.method === "POST" && request.url === "/api/auth/logout") {
+    const result = await updateAccounts(accounts => {
+      const account = accounts.find(entry => entry.id === auth.account.id);
+      if (account) account.sessions = (account.sessions || []).filter(session => session.tokenHash !== auth.tokenHash);
+      return Boolean(account);
+    });
+    return json(response, 200, { loggedOut: result });
+  }
+  return json(response, 404, { error: "Account route not found." });
 }
 async function commentsRoute(request, response, url) {
   const titleId = url.searchParams.get("titleId") || "";
@@ -310,6 +493,26 @@ const server = http.createServer((request, response) => {
         response.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
         response.end(JSON.stringify({ error: "The movie service could not be reached." }));
       }
+    });
+    return;
+  }
+  if (route.startsWith("/api/auth/")) {
+    authRoute(request, response).catch(error => {
+      console.error("[Framehouse accounts]", error.message);
+      if (!response.headersSent) json(response, 500, { error: "The account service is unavailable." });
+    });
+    return;
+  }
+  if (route === "/downloads/framehouse.apk" && request.method === "GET") {
+    fs.readFile(apkFile, (error, contents) => {
+      if (error) {
+        response.writeHead(error.code === "ENOENT" ? 404 : 500, { "Content-Type": "text/plain; charset=utf-8" });
+        response.end(error.code === "ENOENT" ? "Framehouse APK is not installed on this server." : "Unable to load APK.");
+        return;
+      }
+      response.writeHead(200, { "Content-Type": "application/vnd.android.package-archive",
+        "Content-Length": contents.length, "Content-Disposition": "attachment; filename=\"framehouse.apk\"" });
+      response.end(contents);
     });
     return;
   }

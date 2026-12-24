@@ -230,7 +230,7 @@ async function api(route,timeout=25000) {
   movieApiRequests.set(url,request);
   try {return await request;} finally {if(movieApiRequests.get(url)===request) movieApiRequests.delete(url);}
 }
-let catalog = [...preview], features = preview.slice(0,5), slide = 0, view = "home", live = false, query = "", searchVersion = 0;
+let catalog = [...preview], features = preview.slice(0,5), slide = 0, view = "home", live = false, catalogReady = false, query = "", searchVersion = 0;
 let heroAutoplayTimer=0, heroSlideDirection=1, renderedHeroId="";
 const HERO_ROTATION_MS=7000;
 const searchIndex=new Map();
@@ -457,6 +457,29 @@ function bindCards() {
   });
 }
 let lastResults=[];
+window.FramehouseCore = {
+  get catalog() { return catalog; },
+  get features() { return features; },
+  get homeShelves() { return homeShelves; },
+  get saved() { return saved; },
+  get watchHistory() { return typeof watchHistory === "undefined" ? [] : watchHistory; },
+  get catalogReady() { return catalogReady; },
+  image: imageFor,
+  heroArt: item => bannerFor(item,detailsCache.get(item.id)?.subject || {}),
+  search: async text => extractList(await api(API_ROUTES.search(text))),
+  detail: getDetailData,
+  episodes: id => api(API_ROUTES.episodes(id)),
+  play: (item,season=0,episode=0) => playItem(item,season,episode),
+  isSaved,
+  toggleSaved,
+  setSaved(items) { saved=items; updateCount(); },
+  setWatchHistory(items) { if (typeof watchHistory !== "undefined") watchHistory=items; },
+  findTitle(id) {
+    const history=typeof watchHistory === "undefined" ? [] : watchHistory.map(entry=>entry.item);
+    return [...catalog,...saved,...features,...(lastResults||[]),...history]
+      .find(item=>String(item?.id)===String(id));
+  }
+};
 async function changeView(next) {
   view=next; $("search-panel").hidden=true; $("search-input").value="";
   document.querySelector(".nav").classList.remove("open"); $("menu-toggle").setAttribute("aria-expanded","false");
@@ -514,8 +537,7 @@ async function playItem(item,season=0,episode=0,target) {
   const area=target || $("play-area"); area.innerHTML='<p class="notice">Loading playback options…</p>';
   try {
     const data=await api(API_ROUTES.sources(item.id,season,episode,item.slug));
-    const streams=(data?.streams || []).filter(s=>s.format==="MP4" &&
-      !/mobile native cdn/i.test(s.source || "") && !/\.mpd(?:$|[?#])/i.test(s.url || ""))
+    const streams=(data?.streams || []).filter(s=>window.FramehousePlayback?.isSupported(s))
       .map(s=>({url:API_ROUTES.media(s.url,s.headers?.Referer,s.headers?.["User-Agent"]),
         label:s.quality || (s.quality_value?s.quality_value+"p":"Original")})).filter(s=>safeURL(s.url,location.href));
     if(!streams.length) throw new Error("No streams");
@@ -606,4 +628,8 @@ updateCount(); renderView();
     $("data-status").textContent="Movie service connected";
     if(view==="home") renderView();
   } catch { $("data-status").textContent="Preview catalog · movie service unavailable"; }
+  finally {
+    catalogReady=true;
+    window.dispatchEvent(new Event("framehouse:catalog-ready"));
+  }
 })();

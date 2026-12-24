@@ -56,8 +56,7 @@ function nativeStreamURL(value,headers={}) {
 }
 function playbackStreams(data) {
   return [...new Map(mediaSourceList(mediaResponseRoots(data)).flatMap(source=>{
-    if(String(source?.format || "").toUpperCase()!=="MP4" ||
-        /mobile native cdn/i.test(source?.source || "") || /\.mpd(?:$|[?#])/i.test(source?.url || "")) return [];
+    if(!window.FramehousePlayback?.isSupported(source)) return [];
     const streamUrl=nativeStreamURL(source?.url || source?.streamUrl,source?.headers);
     if(!streamUrl)return [];
     const quality=Number(source.quality_value || String(source.quality || source.resolution || "").match(/\d+/)?.[0]) || 0;

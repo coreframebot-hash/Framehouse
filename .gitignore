@@ -3,6 +3,7 @@ dist/
 .env
 .env.*
 data/comments.json
+data/accounts.json
 android/.gradle/
 android/build/
 android/app/build/

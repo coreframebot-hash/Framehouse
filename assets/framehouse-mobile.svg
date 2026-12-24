@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Framehouse cinema monogram">
+  <defs>
+    <linearGradient id="surface" x1="48" y1="38" x2="440" y2="474" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#19191F"/>
+      <stop offset="1" stop-color="#070709"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 244 -244 0 256 250)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E50914" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#E50914" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="crimson" x1="137" y1="82" x2="373" y2="415" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF3340"/>
+      <stop offset=".48" stop-color="#E50914"/>
+      <stop offset="1" stop-color="#A9000B"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="109" y1="164" x2="402" y2="412" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#A8A8B2"/>
+    </linearGradient>
+    <filter id="red-glow" x="106" y="70" width="310" height="365" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="9"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope=".28"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="rounded">
+      <rect width="512" height="512" rx="112"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#rounded)">
+    <rect width="512" height="512" fill="url(#surface)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
+    <rect x="13" y="13" width="486" height="486" rx="101" fill="none" stroke="#FFFFFF" stroke-opacity=".1" stroke-width="2"/>
+    <path d="M111 153 145 94c5-9 14-14 24-14h226l-35 73H111Z" fill="#69070D" opacity=".7"/>
+    <path d="m106 143 36-57c5-8 13-12 22-12h227l-35 69H106Z" fill="url(#crimson)" filter="url(#red-glow)"/>
+    <path d="m184 74-35 69m117-69-35 69m117-69-35 69" fill="none" stroke="#09090B" stroke-linecap="round" stroke-width="15"/>
+    <path d="m115 158 12-21h268" fill="none" stroke="#FFFFFF" stroke-opacity=".42" stroke-linecap="round" stroke-width="3"/>
+    <path d="M124 168h264a16 16 0 0 1 16 16v211a16 16 0 0 1-16 16H124a16 16 0 0 1-16-16V184a16 16 0 0 1 16-16Z" fill="#0D0D12" stroke="url(#frame)" stroke-width="12"/>
+    <path d="M141 187h229" stroke="#E50914" stroke-opacity=".68" stroke-width="4"/>
+    <path d="M174 213h171v45H222v34h108v43H222v55h-48V213Z" fill="#75060D" opacity=".7" transform="translate(0 7)"/>
+    <path d="M174 208h171v45H222v34h108v43H222v55h-48V208Z" fill="url(#crimson)"/>
+    <path d="M182 216h148" stroke="#FFFFFF" stroke-opacity=".32" stroke-linecap="round" stroke-width="3"/>
+    <path d="M222 253v77" stroke="#FFFFFF" stroke-opacity=".92" stroke-width="7"/>
+    <path d="M139 368v22m0-163v24m234 117v22m0-163v24" stroke="#FFFFFF" stroke-opacity=".25" stroke-linecap="round" stroke-width="5"/>
+  </g>
+</svg>

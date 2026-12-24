@@ -5,17 +5,20 @@
   "description": "A responsive movie discovery interface",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test tests/comments.test.cjs tests/media.test.cjs tests/watch-party.test.cjs",
-    "check": "node --check app.js && node --check experience.js && node --check polish.js && node --check discovery.js && node --check movie-library.js && node --check swirl.js && node --check server.js && node --check pwa.js && node --check sw.js && node --check scripts/build.cjs",
+    "test": "node --test tests/comments.test.cjs tests/media.test.cjs tests/watch-party.test.cjs tests/playback.test.cjs",
+    "check": "node --check app.js && node --check experience.js && node --check polish.js && node --check discovery.js && node --check movie-library.js && node --check swirl.js && node --check server.js && node --check pwa.js && node --check sw.js && node --check native-intro.js && node --check native-loader.js && node --check native-cinema.js && node --check playback-source.js && node --check scripts/build.cjs",
     "build": "node scripts/build.cjs",
     "android:sync": "npm run build && npx cap sync android",
     "android:open": "npm run android:sync && npx cap open android"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
-    "@capacitor/core": "^9.2.1"
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/preferences": "^9.0.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^9.2.1"
+    "@capacitor/cli": "^9.2.1",
+    "esbuild": "^0.25.0"
   }
 }
