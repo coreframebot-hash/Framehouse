@@ -43,6 +43,7 @@ const commentsFile = process.env.COMMENTS_FILE || path.join(__dirname, "data", "
 const accountsFile = process.env.ACCOUNTS_FILE || path.join(__dirname, "data", "accounts.json");
 const apkFile = process.env.FRAMEHOUSE_APK_FILE || path.join(__dirname, "dist", "downloads", "framehouse.apk");
 const coreApiBase = "https://coreframemovies.up.railway.app";
+const pakidevStreamURL = "https://api.pakidev.com/v1/moviebox/stream";
 const mediaHosts = [".hakunaymatata.com", ".aoneroom.com"];
 const refererHosts = new Set(["123moviesfree.club", "api3.aoneroom.com"]);
 const capacitorOrigins = new Set(["https://localhost", "http://localhost", "capacitor://localhost"]);
@@ -175,6 +176,62 @@ async function coreApiRoute(request, response, url) {
       response.end(JSON.stringify({ error: "The movie service could not be reached." }));
     }
     console.error("[Framehouse API]", error.message);
+  } finally { clearTimeout(timeout); }
+}
+async function nativeStreamRoute(request, response, url) {
+  if (request.method !== "GET") {
+    response.writeHead(405, { Allow: "GET" });
+    response.end("Method not supported.");
+    return;
+  }
+  const subjectId = url.searchParams.get("subject_id") || "";
+  const season = url.searchParams.get("season") || "0";
+  const episode = url.searchParams.get("episode") || "0";
+  if (!/^\d{1,32}$/.test(subjectId) || !/^\d{1,4}$/.test(season) || !/^\d{1,5}$/.test(episode)) {
+    response.writeHead(400, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+    response.end(JSON.stringify({ error: "Invalid streaming title or episode." }));
+    return;
+  }
+  const apiKey = process.env.PAKIDEV_API_KEY;
+  if (!apiKey) {
+    response.writeHead(503, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+    response.end(JSON.stringify({ error: "Native streaming is not configured on this server." }));
+    return;
+  }
+  const upstreamURL = new URL(pakidevStreamURL);
+  upstreamURL.searchParams.set("subject_id", subjectId);
+  upstreamURL.searchParams.set("action", "stream");
+  upstreamURL.searchParams.set("season", season);
+  upstreamURL.searchParams.set("episode", episode);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(new Error("Streaming request timed out.")), 65000);
+  response.on("close", () => {
+    if (!response.writableEnded) controller.abort();
+  });
+  try {
+    const upstream = await fetch(upstreamURL, {
+      headers: { Accept: "application/json", "x-api-key": apiKey },
+      signal: controller.signal
+    });
+    const body = await upstream.text();
+    let data;
+    try { data = body ? JSON.parse(body) : {}; }
+    catch {
+      response.writeHead(502, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      response.end(JSON.stringify({ error: "The streaming service returned an invalid response." }));
+      return;
+    }
+    response.writeHead(upstream.status, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    });
+    response.end(JSON.stringify(data));
+  } catch (error) {
+    if (!response.destroyed && !response.headersSent) {
+      response.writeHead(502, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      response.end(JSON.stringify({ error: "The streaming service could not be reached." }));
+    }
+    console.error("[Framehouse native streaming]", error.message);
   } finally { clearTimeout(timeout); }
 }
 async function readComments() {
@@ -492,6 +549,16 @@ const server = http.createServer((request, response) => {
       if (!response.headersSent) {
         response.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
         response.end(JSON.stringify({ error: "The movie service could not be reached." }));
+      }
+    });
+    return;
+  }
+  if (route === "/api/native-stream") {
+    nativeStreamRoute(request, response, url).catch(error => {
+      console.error("[Framehouse native streaming]", error.message);
+      if (!response.headersSent) {
+        response.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
+        response.end(JSON.stringify({ error: "The streaming service could not be reached." }));
       }
     });
     return;
